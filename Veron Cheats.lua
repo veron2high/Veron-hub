@@ -212,128 +212,194 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 local guiParent = game.CoreGui
 pcall(function()
-    if typeof(gethui) == "function" then
-        guiParent = gethui()
-    end
+    if typeof(gethui) == "function" then guiParent = gethui() end
 end)
 ScreenGui.Parent = guiParent
 
--- Open Button
+-- UIScale
+local uiScale = 1
+local uiScaleObj = Instance.new("UIScale")
+
+-- Open / Reopen Button
 local OpenBtn = Instance.new("TextButton")
-OpenBtn.Size = UDim2.new(0,110,0,32)
-OpenBtn.Position = UDim2.new(0,12,0,12)
+OpenBtn.Size = UDim2.new(0,56,0,56)
+OpenBtn.Position = UDim2.new(1,-72,0.5,-28)
 OpenBtn.BackgroundColor3 = C.bg2
-OpenBtn.Text = "⚡ VERON"
+OpenBtn.Text = "V"
 OpenBtn.TextColor3 = C.neonGlow
-OpenBtn.TextSize = 13
-OpenBtn.Font = Enum.Font.GothamBold
+OpenBtn.TextSize = 22
+OpenBtn.Font = Enum.Font.GothamBlack
 OpenBtn.Visible = false
 OpenBtn.BorderSizePixel = 0
 OpenBtn.Parent = ScreenGui
-local OC=Instance.new("UICorner") OC.CornerRadius=UDim.new(0,8) OC.Parent=OpenBtn
-local OS=Instance.new("UIStroke") OS.Color=C.neon OS.Thickness=1 OS.Parent=OpenBtn
+local OC=Instance.new("UICorner") OC.CornerRadius=UDim.new(0,18) OC.Parent=OpenBtn
+local OS=Instance.new("UIStroke") OS.Color=C.neon OS.Thickness=1.5 OS.Parent=OpenBtn
 
--- Main Frame
+-- Main Frame — sidebar layout (590x390 like v2.3)
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.new(0,340,0,520)
-MainFrame.Position = UDim2.new(0.5,-170,0.5,-260)
-MainFrame.BackgroundColor3 = C.bg
+MainFrame.Size = UDim2.new(0,590,0,390)
+MainFrame.Position = UDim2.new(0.5,-295,0.5,-195)
+MainFrame.BackgroundColor3 = Color3.fromRGB(17,17,25)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
-MainFrame.Draggable = true
 MainFrame.Parent = ScreenGui
 local MFC=Instance.new("UICorner") MFC.CornerRadius=UDim.new(0,14) MFC.Parent=MainFrame
 local MFS=Instance.new("UIStroke") MFS.Color=C.neon MFS.Thickness=1.5 MFS.Parent=MainFrame
+uiScaleObj.Scale = uiScale
+uiScaleObj.Parent = MainFrame
+
+-- Drag from ANYWHERE on MainFrame
+do
+    local dragging,dragInput,dragStart,startPos
+    local function update(input)
+        local delta=input.Position-dragStart
+        MainFrame.Position=UDim2.new(
+            startPos.X.Scale, startPos.X.Offset+delta.X,
+            startPos.Y.Scale, startPos.Y.Offset+delta.Y
+        )
+    end
+    MainFrame.InputBegan:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
+            dragging=true dragStart=input.Position startPos=MainFrame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState==Enum.UserInputState.End then dragging=false end
+            end)
+        end
+    end)
+    MainFrame.InputChanged:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch then
+            dragInput=input
+        end
+    end)
+    game:GetService("UserInputService").InputChanged:Connect(function(input)
+        if input==dragInput and dragging then update(input) end
+    end)
+end
 
 -- Title Bar
 local TitleBar = Instance.new("Frame")
-TitleBar.Size = UDim2.new(1,0,0,44)
-TitleBar.BackgroundColor3 = C.bg2
+TitleBar.Size = UDim2.new(1,0,0,48)
+TitleBar.BackgroundColor3 = Color3.fromRGB(25,23,37)
 TitleBar.BorderSizePixel = 0
 TitleBar.Parent = MainFrame
 local TBC=Instance.new("UICorner") TBC.CornerRadius=UDim.new(0,14) TBC.Parent=TitleBar
 
 local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(1,-50,1,0)
-TitleLabel.Position = UDim2.new(0,14,0,0)
+TitleLabel.Size = UDim2.new(1,-160,0,22)
+TitleLabel.Position = UDim2.new(0,15,0,5)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "⚡  VERON EXPLOIT  |  v3.4"
-TitleLabel.TextColor3 = C.neonGlow
-TitleLabel.TextSize = 14
+TitleLabel.Text = "⚡  VERON EXPLOIT"
+TitleLabel.TextColor3 = Color3.fromRGB(245,240,255)
+TitleLabel.TextSize = 17
 TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.Parent = TitleBar
 
-local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0,28,0,28)
-CloseBtn.Position = UDim2.new(1,-36,0.5,-14)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(80,20,20)
-CloseBtn.Text = "✕"
-CloseBtn.TextColor3 = C.red
-CloseBtn.TextSize = 13
-CloseBtn.Font = Enum.Font.GothamBold
-CloseBtn.BorderSizePixel = 0
-CloseBtn.Parent = TitleBar
-local CBC=Instance.new("UICorner") CBC.CornerRadius=UDim.new(0,6) CBC.Parent=CloseBtn
+local SubLabel = Instance.new("TextLabel")
+SubLabel.Size = UDim2.new(1,-160,0,14)
+SubLabel.Position = UDim2.new(0,16,0,27)
+SubLabel.BackgroundTransparency = 1
+SubLabel.Text = "v3.4  •  veron2high  •  Key: VERON-2026"
+SubLabel.TextColor3 = Color3.fromRGB(160,150,180)
+SubLabel.TextSize = 9
+SubLabel.Font = Enum.Font.Gotham
+SubLabel.TextXAlignment = Enum.TextXAlignment.Left
+SubLabel.Parent = TitleBar
 
-CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible=false OpenBtn.Visible=true end)
+-- Minimize + Close buttons
+local function mkTopBtn(txt, xOff, cb)
+    local b=Instance.new("TextButton")
+    b.Size=UDim2.fromOffset(30,28) b.Position=UDim2.new(1,xOff,0,10)
+    b.BackgroundColor3=Color3.fromRGB(42,37,58) b.Text=txt
+    b.TextColor3=Color3.fromRGB(245,245,255) b.TextSize=14
+    b.Font=Enum.Font.GothamBold b.BorderSizePixel=0 b.Parent=TitleBar
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+    b.MouseButton1Click:Connect(cb)
+    return b
+end
+mkTopBtn("—",-76,function() MainFrame.Visible=false OpenBtn.Visible=true end)
+mkTopBtn("×",-40,function() MainFrame.Visible=false OpenBtn.Visible=true end)
 OpenBtn.MouseButton1Click:Connect(function() MainFrame.Visible=true OpenBtn.Visible=false end)
 
 -- ================================================
--- TAB BAR (5 tabs)
+-- SIDEBAR + CONTENT
 -- ================================================
-local TabBar = Instance.new("Frame")
-TabBar.Size = UDim2.new(1,-16,0,30)
-TabBar.Position = UDim2.new(0,8,0,48)
-TabBar.BackgroundColor3 = C.bg2
-TabBar.BorderSizePixel = 0
-TabBar.Parent = MainFrame
-local TBRC=Instance.new("UICorner") TBRC.CornerRadius=UDim.new(0,8) TBRC.Parent=TabBar
+local Sidebar = Instance.new("Frame")
+Sidebar.Position = UDim2.fromOffset(10,58)
+Sidebar.Size = UDim2.new(0,132,1,-68)
+Sidebar.BackgroundColor3 = Color3.fromRGB(22,21,31)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+Instance.new("UICorner",Sidebar).CornerRadius=UDim.new(0,10)
 
-local TabNames = {"Movement","Combat","Visual","Utility","Extra"}
-local TabBtns = {}
+local SideLayout = Instance.new("UIListLayout")
+SideLayout.Padding=UDim.new(0,5)
+SideLayout.SortOrder=Enum.SortOrder.LayoutOrder
+SideLayout.Parent=Sidebar
+local SidePad=Instance.new("UIPadding")
+SidePad.PaddingTop=UDim.new(0,9) SidePad.PaddingLeft=UDim.new(0,8) SidePad.PaddingRight=UDim.new(0,8)
+SidePad.Parent=Sidebar
+
+local Content = Instance.new("Frame")
+Content.Position = UDim2.fromOffset(152,58)
+Content.Size = UDim2.new(1,-162,1,-68)
+Content.BackgroundColor3 = Color3.fromRGB(21,20,30)
+Content.BorderSizePixel = 0
+Content.Parent = MainFrame
+Instance.new("UICorner",Content).CornerRadius=UDim.new(0,10)
+
+-- ================================================
+-- PAGES + NAV
+-- ================================================
 local TabPages = {}
+local TabBtns = {}
+local TabNames = {"Movement","Combat","Visual","Utility","Extra","Session","Logs"}
 
-for i,name in ipairs(TabNames) do
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0.2,-2,1,-6)
-    btn.Position = UDim2.new((i-1)*0.2,1,0,3)
-    btn.BackgroundColor3 = C.tabOff
-    btn.Text = name
-    btn.TextColor3 = C.textDim
-    btn.TextSize = 10
-    btn.Font = Enum.Font.GothamBold
-    btn.BorderSizePixel = 0
-    btn.Parent = TabBar
-    local bc=Instance.new("UICorner") bc.CornerRadius=UDim.new(0,6) bc.Parent=btn
-    TabBtns[name] = btn
+local function mkPage(name)
+    local f=Instance.new("ScrollingFrame")
+    f.Name=name f.Size=UDim2.fromScale(1,1)
+    f.BackgroundTransparency=1 f.BorderSizePixel=0
+    f.ScrollBarThickness=3 f.ScrollBarImageColor3=C.neon
+    f.CanvasSize=UDim2.new(0,0,0,0)
+    f.AutomaticCanvasSize=Enum.AutomaticSize.Y
+    f.Visible=false f.Parent=Content
+    local ul=Instance.new("UIListLayout") ul.Padding=UDim.new(0,8) ul.Parent=f
+    local up=Instance.new("UIPadding")
+    up.PaddingTop=UDim.new(0,12) up.PaddingBottom=UDim.new(0,12)
+    up.PaddingLeft=UDim.new(0,12) up.PaddingRight=UDim.new(0,12)
+    up.Parent=f
+    TabPages[name]=f
+    return f
+end
 
-    local page = Instance.new("ScrollingFrame")
-    page.Size = UDim2.new(1,-16,1,-92)
-    page.Position = UDim2.new(0,8,0,84)
-    page.BackgroundTransparency = 1
-    page.BorderSizePixel = 0
-    page.ScrollBarThickness = 3
-    page.ScrollBarImageColor3 = C.neon
-    page.CanvasSize = UDim2.new(0,0,0,0)
-    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    page.Visible = i==1
-    page.Parent = MainFrame
-    local layout=Instance.new("UIListLayout") layout.Padding=UDim.new(0,6) layout.Parent=page
-    local pad=Instance.new("UIPadding") pad.PaddingTop=UDim.new(0,4) pad.Parent=page
-    TabPages[name] = page
+local function mkNav(name, order)
+    local b=Instance.new("TextButton")
+    b.LayoutOrder=order
+    b.Size=UDim2.new(1,0,0,31)
+    b.BackgroundColor3=Color3.fromRGB(34,31,45)
+    b.Text=name b.TextColor3=Color3.fromRGB(225,220,240)
+    b.Font=Enum.Font.GothamSemibold b.TextSize=11 b.BorderSizePixel=0
+    b.Parent=Sidebar
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,7)
+    b.MouseButton1Click:Connect(function() switchTab(name) end)
+    TabBtns[name]=b
+    return b
 end
 
 local function switchTab(name)
-    for n,page in pairs(TabPages) do
-        page.Visible = n==name
-        local btn = TabBtns[n]
-        btn.BackgroundColor3 = n==name and C.tabActive or C.tabOff
-        btn.TextColor3 = n==name and C.neonGlow or C.textDim
+    for n,page in pairs(TabPages) do page.Visible=(n==name) end
+    for n,btn in pairs(TabBtns) do
+        btn.BackgroundColor3 = n==name and Color3.fromRGB(65,48,94) or Color3.fromRGB(34,31,45)
+        btn.TextColor3 = n==name and C.neonGlow or Color3.fromRGB(225,220,240)
     end
 end
-for name,btn in pairs(TabBtns) do btn.MouseButton1Click:Connect(function() switchTab(name) end) end
+
+for i,name in ipairs(TabNames) do
+    mkPage(name)
+    mkNav(name, i)
+end
+
 switchTab("Movement")
 
 -- ================================================
@@ -1402,47 +1468,58 @@ createSection("Visual","ESP")
 local espOn=false
 local espObjects={}
 
-local function addESP(player)
-    if player==LocalPlayer then return end
-    local char=player.Character
-    if not char or espObjects[player] then return end
-    local hrp=char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return end
-    local hl=Instance.new("Highlight")
-    hl.FillColor=C.neon hl.FillTransparency=0.75
-    hl.OutlineColor=C.neonGlow hl.OutlineTransparency=0
-    hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
-    hl.Parent=char
-    local bb=Instance.new("BillboardGui")
-    bb.Size=UDim2.new(0,140,0,38) bb.StudsOffset=Vector3.new(0,3,0)
-    bb.AlwaysOnTop=true bb.Adornee=hrp bb.Parent=hrp
-    local nl=Instance.new("TextLabel")
-    nl.Size=UDim2.new(1,0,0.55,0) nl.BackgroundTransparency=1
-    nl.Text=player.Name nl.TextColor3=C.neonGlow
-    nl.TextStrokeTransparency=0 nl.Font=Enum.Font.GothamBold nl.TextSize=13
-    nl.Parent=bb
-    local dl=Instance.new("TextLabel")
-    dl.Name="Dist" dl.Size=UDim2.new(1,0,0.45,0)
-    dl.Position=UDim2.new(0,0,0.55,0) dl.BackgroundTransparency=1
-    dl.Text="-- studs" dl.TextColor3=C.text
-    dl.TextStrokeTransparency=0 dl.Font=Enum.Font.Gotham dl.TextSize=11
-    dl.Parent=bb
-    espObjects[player]={hl=hl,bb=bb,dl=dl}
-end
-
+-- Pure Drawing API ESP — undetectable, no Highlight/BillboardGui
 local function removeESP(p)
     local o=espObjects[p]
     if o then
-        if o.hl then o.hl:Destroy() end
-        if o.bb then o.bb:Destroy() end
+        pcall(function() o.box1:Remove() end)
+        pcall(function() o.box2:Remove() end)
+        pcall(function() o.box3:Remove() end)
+        pcall(function() o.box4:Remove() end)
+        pcall(function() o.name:Remove() end)
+        pcall(function() o.dist:Remove() end)
+        pcall(function() o.hpBg:Remove() end)
+        pcall(function() o.hpFg:Remove() end)
         espObjects[p]=nil
     end
 end
 
-createToggle("Visual","ESP Players","Lihat player tembus tembok",function(s)
+local function makeESP(player)
+    if player==LocalPlayer then return end
+    if espObjects[player] then return end
+    local function mkLine(col,thick)
+        local l=Drawing.new("Line")
+        l.Color=col l.Thickness=thick or 1.5
+        l.Transparency=1 l.Visible=false
+        return l
+    end
+    local function mkText(sz,col)
+        local t=Drawing.new("Text")
+        t.Size=sz t.Color=col
+        t.Center=true t.Outline=true
+        t.OutlineColor=Color3.fromRGB(0,0,0)
+        t.Visible=false t.Text=""
+        return t
+    end
+    espObjects[player]={
+        box1=mkLine(Color3.fromRGB(0,255,128)),
+        box2=mkLine(Color3.fromRGB(0,255,128)),
+        box3=mkLine(Color3.fromRGB(0,255,128)),
+        box4=mkLine(Color3.fromRGB(0,255,128)),
+        name=mkText(13,Color3.fromRGB(255,255,255)),
+        dist=mkText(11,Color3.fromRGB(180,255,200)),
+        hpBg=mkLine(Color3.fromRGB(40,40,40),4),
+        hpFg=mkLine(Color3.fromRGB(0,255,0),4),
+    }
+end
+
+createToggle("Visual","ESP Players","Lihat player tembus tembok (Drawing)",function(s)
     espOn=s
-    if s then for _,p in ipairs(Players:GetPlayers()) do addESP(p) end
-    else for p in pairs(espObjects) do removeESP(p) end end
+    if s then
+        for _,p in ipairs(Players:GetPlayers()) do makeESP(p) end
+    else
+        for p in pairs(espObjects) do removeESP(p) end
+    end
 end)
 
 -- Chams
@@ -1561,21 +1638,69 @@ end)
 
 -- Visual update loop
 RunService.RenderStepped:Connect(function()
-    -- ESP distance + health color update
+    -- ESP Drawing API update
     if espOn and RootPart and RootPart.Parent then
         for player,obj in pairs(espObjects) do
             local char=player.Character
             local hrp=char and char:FindFirstChild("HumanoidRootPart")
             local hum=char and char:FindFirstChildOfClass("Humanoid")
-            if hrp and obj.dl then
-                obj.dl.Text=math.floor((hrp.Position-RootPart.Position).Magnitude).." studs"
+            local function hideAll()
+                pcall(function()
+                    obj.box1.Visible=false obj.box2.Visible=false
+                    obj.box3.Visible=false obj.box4.Visible=false
+                    obj.name.Visible=false obj.dist.Visible=false
+                    obj.hpBg.Visible=false obj.hpFg.Visible=false
+                end)
             end
-            -- Warna nama berdasarkan health
-            if hum and obj.hl then
-                local hp=hum.Health/hum.MaxHealth
-                local r=math.floor(255*(1-hp)) local g=math.floor(255*hp)
-                if obj.hl then obj.hl.OutlineColor=Color3.fromRGB(r,g,0) end
+            if not hrp or not hrp.Parent then hideAll() continue end
+            local cf=hrp.CFrame
+            local w,h=1.1,3.2
+            local c={
+                cf*CFrame.new(-w,-h,0), cf*CFrame.new(w,-h,0),
+                cf*CFrame.new(w,h,0),  cf*CFrame.new(-w,h,0),
+            }
+            local sc={} local ok=true
+            for i,v in ipairs(c) do
+                local sp,vis=Camera:WorldToViewportPoint(v.Position)
+                if not vis then ok=false break end
+                sc[i]=Vector2.new(sp.X,sp.Y)
             end
+            if not ok then hideAll() continue end
+            -- box
+            local d=math.floor((hrp.Position-RootPart.Position).Magnitude)
+            local col=d<50 and Color3.fromRGB(255,80,80) or d<150 and Color3.fromRGB(255,220,0) or Color3.fromRGB(0,255,128)
+            obj.box1.From=sc[4] obj.box1.To=sc[3] obj.box1.Color=col obj.box1.Visible=true
+            obj.box2.From=sc[1] obj.box2.To=sc[2] obj.box2.Color=col obj.box2.Visible=true
+            obj.box3.From=sc[4] obj.box3.To=sc[1] obj.box3.Color=col obj.box3.Visible=true
+            obj.box4.From=sc[3] obj.box4.To=sc[2] obj.box4.Color=col obj.box4.Visible=true
+            -- name
+            local top=(sc[3]+sc[4])/2
+            obj.name.Position=Vector2.new(top.X,top.Y-15)
+            obj.name.Text=player.Name obj.name.Visible=true
+            -- dist
+            local bot=(sc[1]+sc[2])/2
+            obj.dist.Position=Vector2.new(bot.X,bot.Y+2)
+            obj.dist.Text=d.." studs" obj.dist.Visible=true
+            -- health bar
+            if hum then
+                local hp=math.clamp(hum.Health/hum.MaxHealth,0,1)
+                local barX=sc[4].X-6
+                local barTop=sc[4].Y local barBot=sc[1].Y
+                obj.hpBg.From=Vector2.new(barX,barTop) obj.hpBg.To=Vector2.new(barX,barBot) obj.hpBg.Visible=true
+                local hpCol=Color3.fromRGB(math.floor(255*(1-hp)),math.floor(255*hp),0)
+                obj.hpFg.From=Vector2.new(barX,barBot)
+                obj.hpFg.To=Vector2.new(barX,barBot-(barBot-barTop)*hp)
+                obj.hpFg.Color=hpCol obj.hpFg.Visible=true
+            end
+        end
+    else
+        for _,obj in pairs(espObjects) do
+            pcall(function()
+                obj.box1.Visible=false obj.box2.Visible=false
+                obj.box3.Visible=false obj.box4.Visible=false
+                obj.name.Visible=false obj.dist.Visible=false
+                obj.hpBg.Visible=false obj.hpFg.Visible=false
+            end)
         end
     end
 
@@ -2401,3 +2526,263 @@ print("   v3.3: +KillAura +AutoParry +AimbotLock +Blink +TPCursor +SpeedSlider")
 print("         +HealthESP +Crosshair +Radar +LoopTP +ChatSpam +ServerHop +Config +Webhook")
 print("   v3.4: +SpeedAura (radius+force slider) +FakeLag/BlinkAttack (PC:E / Mobile:Btn)")
 -- ================================================
+
+-- ================================================
+-- SESSION TAB (dari v2.3)
+-- ================================================
+local startedAt = os.clock()
+local sessionLogs = {}
+local function slog(msg)
+    local stamp = os.date("%H:%M:%S")
+    table.insert(sessionLogs, 1, "[" .. stamp .. "] " .. tostring(msg))
+    if #sessionLogs > 80 then table.remove(sessionLogs) end
+end
+
+-- Section header helper for sidebar pages
+local function mkSection(tab, text)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1,0,0,20)
+    l.BackgroundTransparency = 1
+    l.Text = "── " .. text .. " ──"
+    l.TextColor3 = C.neon
+    l.TextSize = 10
+    l.Font = Enum.Font.GothamBold
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = TabPages[tab]
+end
+
+local function mkBtn(tab, text, cb)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1,0,0,32)
+    b.BackgroundColor3 = Color3.fromRGB(43,37,59)
+    b.Text = text
+    b.TextColor3 = Color3.fromRGB(245,240,255)
+    b.Font = Enum.Font.GothamSemibold
+    b.TextSize = 11
+    b.BorderSizePixel = 0
+    b.Parent = TabPages[tab]
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
+    b.MouseButton1Click:Connect(cb)
+    return b
+end
+
+local function mkInfo(tab, text, h)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1,0,0,h or 34)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.TextWrapped = true
+    l.TextColor3 = Color3.fromRGB(165,160,180)
+    l.Font = Enum.Font.Gotham
+    l.TextSize = 10
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.TextYAlignment = Enum.TextYAlignment.Top
+    l.Parent = TabPages[tab]
+    return l
+end
+
+-- SESSION PAGE
+mkSection("Session", "LIVE SESSION INFO")
+local sessionInfoLbl = mkInfo("Session", "Tekan Refresh untuk load data...", 80)
+
+local function updateSession()
+    local elapsed = math.floor(os.clock() - startedAt)
+    local ping = "N/A"
+    pcall(function()
+        local item = game:GetService("Stats").Network.ServerStatsItem["Data Ping"]
+        ping = tostring(math.floor(item:GetValue())) .. " ms"
+    end)
+    sessionInfoLbl.Text =
+        "⏱ Waktu main: " .. math.floor(elapsed/60) .. "m " .. (elapsed%60) .. "s" ..
+        "\n👥 Players: " .. #Players:GetPlayers() .. "/" .. Players.MaxPlayers ..
+        "\n📡 Ping: " .. ping ..
+        "\n🎮 Place ID: " .. tostring(game.PlaceId) ..
+        "\n🔑 Job ID: " .. string.sub(game.JobId, 1, 20) .. "..."
+    slog("Session refreshed")
+end
+
+mkBtn("Session", "🔄 Refresh Session Info", updateSession)
+
+mkBtn("Session", "📋 Copy Job ID", function()
+    if typeof(setclipboard) == "function" then
+        pcall(setclipboard, game.JobId)
+        showToast("Job ID copied!", true)
+    else
+        showToast("Clipboard tidak tersedia", false)
+    end
+    slog("Job ID copied")
+end)
+
+mkBtn("Session", "📊 Session Summary", function()
+    local mins = math.floor((os.clock()-startedAt)/60)
+    showToast(mins.."m • "..(#Players:GetPlayers()).." players", true)
+    slog("Summary dilihat")
+end)
+
+mkSection("Session", "COMPATIBILITY CHECK")
+local compatLbl = mkInfo("Session", "Tekan Run untuk cek...", 70)
+mkBtn("Session", "🔍 Run Compat Check", function()
+    local hasTouch = game:GetService("UserInputService").TouchEnabled
+    local hasKB = game:GetService("UserInputService").KeyboardEnabled
+    local hasGetHui = typeof(gethui) == "function"
+    local hasClip = typeof(setclipboard) == "function"
+    compatLbl.Text =
+        "Touch: " .. tostring(hasTouch) ..
+        " | Keyboard: " .. tostring(hasKB) ..
+        "\ngethui: " .. tostring(hasGetHui) ..
+        " | Clipboard: " .. tostring(hasClip) ..
+        "\nUI parent: " .. ScreenGui.Parent.Name
+    slog("Compat check ran")
+end)
+
+updateSession()
+
+-- ================================================
+-- LOGS TAB (dari v2.3)
+-- ================================================
+mkSection("Logs", "ACTIVITY LOGS")
+
+local logBox = Instance.new("TextLabel")
+logBox.Size = UDim2.new(1,0,0,200)
+logBox.BackgroundColor3 = Color3.fromRGB(27,25,38)
+logBox.Text = "No logs yet"
+logBox.TextColor3 = Color3.fromRGB(205,198,220)
+logBox.Font = Enum.Font.Code
+logBox.TextSize = 10
+logBox.TextWrapped = true
+logBox.TextXAlignment = Enum.TextXAlignment.Left
+logBox.TextYAlignment = Enum.TextYAlignment.Top
+logBox.BorderSizePixel = 0
+logBox.Parent = TabPages["Logs"]
+Instance.new("UICorner",logBox).CornerRadius = UDim.new(0,8)
+
+mkBtn("Logs", "🔄 Refresh Logs", function()
+    logBox.Text = #sessionLogs > 0 and table.concat(sessionLogs, "\n") or "No logs yet"
+end)
+
+mkBtn("Logs", "🗑 Clear Logs", function()
+    table.clear(sessionLogs)
+    logBox.Text = "Logs cleared"
+end)
+
+-- Auto-update logs when page visible
+RunService.RenderStepped:Connect(function()
+    if TabPages["Logs"] and TabPages["Logs"].Visible then
+        logBox.Text = #sessionLogs > 0 and table.concat(sessionLogs, "\n") or "No logs yet"
+    end
+end)
+
+-- ================================================
+-- PLAYER PROFILE di tab Extra (extend existing)
+-- ================================================
+local selectedProfilePlayer = nil
+
+createSection("Extra", "PLAYER PROFILE")
+
+local profileFrame = Instance.new("Frame")
+profileFrame.Size = UDim2.new(1,0,0,100)
+profileFrame.BackgroundColor3 = Color3.fromRGB(27,25,38)
+profileFrame.BorderSizePixel = 0
+profileFrame.Parent = TabPages["Extra"]
+Instance.new("UICorner",profileFrame).CornerRadius = UDim.new(0,8)
+
+local avatarImg = Instance.new("ImageLabel")
+avatarImg.Position = UDim2.fromOffset(9,9)
+avatarImg.Size = UDim2.fromOffset(76,76)
+avatarImg.BackgroundColor3 = Color3.fromRGB(45,40,60)
+avatarImg.Image = ""
+avatarImg.BorderSizePixel = 0
+avatarImg.Parent = profileFrame
+Instance.new("UICorner",avatarImg).CornerRadius = UDim.new(0,10)
+
+local profileText = Instance.new("TextLabel")
+profileText.Position = UDim2.fromOffset(94,10)
+profileText.Size = UDim2.new(1,-103,0,82)
+profileText.BackgroundTransparency = 1
+profileText.Text = "Pilih player di list bawah"
+profileText.TextColor3 = Color3.fromRGB(235,230,245)
+profileText.Font = Enum.Font.Gotham
+profileText.TextSize = 10
+profileText.TextWrapped = true
+profileText.TextXAlignment = Enum.TextXAlignment.Left
+profileText.TextYAlignment = Enum.TextYAlignment.Top
+profileText.Parent = profileFrame
+
+local function selectProfile(plr)
+    selectedProfilePlayer = plr
+    local ok, img = pcall(function()
+        return Players:GetUserThumbnailAsync(plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+    end)
+    avatarImg.Image = ok and img or ""
+    profileText.Text =
+        "Name: " .. plr.DisplayName ..
+        "\n@" .. plr.Name ..
+        "\nUserID: " .. tostring(plr.UserId) ..
+        "\nAcc age: " .. tostring(plr.AccountAge) .. " days"
+    slog("Profile: @" .. plr.Name)
+end
+
+-- ================================================
+-- UI SCALE (di Extra tab, Settings)
+-- ================================================
+createSection("Extra", "UI SETTINGS")
+
+local scaleRow = Instance.new("Frame")
+scaleRow.Size = UDim2.new(1,0,0,36)
+scaleRow.BackgroundColor3 = C.bg2
+scaleRow.BorderSizePixel = 0
+scaleRow.Parent = TabPages["Extra"]
+Instance.new("UICorner",scaleRow).CornerRadius = UDim.new(0,8)
+
+local scaleLbl = Instance.new("TextLabel")
+scaleLbl.Size = UDim2.new(0.5,0,1,0)
+scaleLbl.Position = UDim2.new(0,10,0,0)
+scaleLbl.BackgroundTransparency = 1
+scaleLbl.Text = "UI Scale: 1.00"
+scaleLbl.TextColor3 = C.text
+scaleLbl.TextSize = 11
+scaleLbl.Font = Enum.Font.GothamBold
+scaleLbl.TextXAlignment = Enum.TextXAlignment.Left
+scaleLbl.Parent = scaleRow
+
+local scalePlus = Instance.new("TextButton")
+scalePlus.Size = UDim2.new(0,36,0,24)
+scalePlus.Position = UDim2.new(1,-82,0.5,-12)
+scalePlus.BackgroundColor3 = C.neonDim
+scalePlus.Text = "+"
+scalePlus.TextColor3 = C.white
+scalePlus.TextSize = 14
+scalePlus.Font = Enum.Font.GothamBold
+scalePlus.BorderSizePixel = 0
+scalePlus.Parent = scaleRow
+Instance.new("UICorner",scalePlus).CornerRadius = UDim.new(0,6)
+
+local scaleMinus = Instance.new("TextButton")
+scaleMinus.Size = UDim2.new(0,36,0,24)
+scaleMinus.Position = UDim2.new(1,-42,0.5,-12)
+scaleMinus.BackgroundColor3 = Color3.fromRGB(80,30,30)
+scaleMinus.Text = "−"
+scaleMinus.TextColor3 = C.white
+scaleMinus.TextSize = 14
+scaleMinus.Font = Enum.Font.GothamBold
+scaleMinus.BorderSizePixel = 0
+scaleMinus.Parent = scaleRow
+Instance.new("UICorner",scaleMinus).CornerRadius = UDim.new(0,6)
+
+scalePlus.MouseButton1Click:Connect(function()
+    uiScale = math.clamp(uiScale+0.05, 0.75, 1.5)
+    uiScaleObj.Scale = uiScale
+    scaleLbl.Text = "UI Scale: " .. string.format("%.2f", uiScale)
+    slog("UI Scale: " .. uiScale)
+end)
+scaleMinus.MouseButton1Click:Connect(function()
+    uiScale = math.clamp(uiScale-0.05, 0.75, 1.5)
+    uiScaleObj.Scale = uiScale
+    scaleLbl.Text = "UI Scale: " .. string.format("%.2f", uiScale)
+    slog("UI Scale: " .. uiScale)
+end)
+
+-- Log player join/leave
+Players.PlayerAdded:Connect(function(p) slog(p.Name .. " joined") end)
+Players.PlayerRemoving:Connect(function(p) slog(p.Name .. " left") end)
+slog("Veron Exploit v3.4 loaded")
