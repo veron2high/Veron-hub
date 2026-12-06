@@ -373,6 +373,14 @@ local function mkPage(name)
     return f
 end
 
+local function switchTab(name)
+    for n,page in pairs(TabPages) do page.Visible=(n==name) end
+    for n,btn in pairs(TabBtns) do
+        btn.BackgroundColor3 = n==name and Color3.fromRGB(65,48,94) or Color3.fromRGB(34,31,45)
+        btn.TextColor3 = n==name and C.neonGlow or Color3.fromRGB(225,220,240)
+    end
+end
+
 local function mkNav(name, order)
     local b=Instance.new("TextButton")
     b.LayoutOrder=order
@@ -385,14 +393,6 @@ local function mkNav(name, order)
     b.MouseButton1Click:Connect(function() switchTab(name) end)
     TabBtns[name]=b
     return b
-end
-
-local function switchTab(name)
-    for n,page in pairs(TabPages) do page.Visible=(n==name) end
-    for n,btn in pairs(TabBtns) do
-        btn.BackgroundColor3 = n==name and Color3.fromRGB(65,48,94) or Color3.fromRGB(34,31,45)
-        btn.TextColor3 = n==name and C.neonGlow or Color3.fromRGB(225,220,240)
-    end
 end
 
 for i,name in ipairs(TabNames) do
